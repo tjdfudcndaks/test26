@@ -1,113 +1,207 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-    <!-- fresh-guard v3 (2026-10-21) — 배포 직후에도 강력 새로고침 없이 새 화면을 보이게 한다.
-         GitHub Pages 는 HTML 을 max-age=600 으로 준다. 브라우저도, GitHub 앞단 캐시(Fastly)도 그동안 옛 HTML 을 줄 수 있다
-         (Cloudflare 는 HTML 을 캐시하지 않는다 — cf-cache-status: DYNAMIC 실측).
-         여기서 하는 일: 지금 화면의 Last-Modified(document.lastModified)와 서버의 최신 값(HEAD)을 비교해,
-         서버 쪽이 새로우면 「?_fg=<판>」을 붙인 주소로 한 번 옮겨 간다. 질의가 붙은 주소는 브라우저 캐시에도 Fastly 캐시에도
-         없어 반드시 새 판이 온다(실측 x-cache: MISS). 붙은 _fg 는 새 화면이 뜨자마자 주소창에서 지운다. 같은 판으로 두 번 돌지 않는다.
-         v2: 열 때만이 아니라 앱 안 메뉴 이동(pushState·hashchange·popstate) 때도 15초에 한 번까지 다시 잰다(열어 둔 탭).
-         v3: location.reload() 대신 질의 붙은 주소로 — reload 가 Fastly 에 남은 옛 판을 다시 받아 멈추던 것(10-21 build-data 강의안).
-         탭 전환·포커스로는 옮기지 않는다(입력 유실). ETag 는 Cloudflare 가 지워서 쓸 수 없다. 원본: dreamit-1000/scripts/fresh-guard/guard.html -->
-    <script>(function(){try{var L=location,P='_fg',h=window.history,q=L.search;if(/[?&]_fg=/.test(q)&&h&&h.replaceState){q=q.replace(/([?&])_fg=[^&]*&?/,'$1').replace(/[?&]$/,'');h.replaceState(h.state,'',L.pathname+q+L.hash);}var d=Date.parse(document.lastModified),u=L.pathname+L.search,k='__fresh_guard',t=0;if(!d||!window.fetch||!window.sessionStorage)return;var g=function(s,v){return s+(s.indexOf('?')<0?'?':'&')+P+'='+v;};var c=function(){var n=Date.now();if(n-t<15000)return;t=n;fetch(g(u,n),{method:'HEAD',cache:'no-store'}).then(function(r){var lm=r.headers.get('last-modified'),f=lm&&Date.parse(lm);if(!f||f<=d+1000)return;if(sessionStorage.getItem(k)===lm)return;sessionStorage.setItem(k,lm);L.replace(g(L.pathname+L.search,f)+L.hash);})['catch'](function(){});};c();var p=h&&h.pushState;if(p)h.pushState=function(){var x=p.apply(this,arguments);c();return x;};addEventListener('hashchange',c);addEventListener('popstate',c);}catch(e){}})();</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>이름 — 프론트엔드 개발자 포트폴리오</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>대박이야</title>
+  <meta name="description" content="주방, 욕실, 세탁, 잡동사니까지. 생활용품 쇼핑몰 대박이야">
+  <link rel="icon" href="img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="nav">
-    <div class="nav__inner">
-      <a href="#top" class="nav__brand">홍길동<span>.dev</span></a>
-      <nav>
-        <a href="#about">소개</a>
-        <a href="#projects">프로젝트</a>
-        <a href="#contact">연락처</a>
-      </nav>
-      <button id="themeToggle" class="theme-toggle" aria-label="테마 전환">🌙</button>
+  <a class="skip" href="#main" id="skipLink">본문으로 건너뛰기</a>
+
+  <header class="header">
+    <div class="wrap header-row">
+      <a class="logo" href="#/">
+        <img src="img/logo.svg" alt="" width="44" height="44">
+        <span>대박이야</span>
+      </a>
+      <form class="search" id="searchForm" role="search">
+        <label class="sr" for="searchInput">상품 검색</label>
+        <input id="searchInput" type="search" placeholder="찾는 상품을 입력하세요" maxlength="40" autocomplete="off">
+        <button type="submit">검색</button>
+      </form>
+      <div class="account">
+        <a href="#/login" data-show="guest">로그인</a>
+        <a href="#/join" data-show="guest">회원가입</a>
+        <a href="#/mypage" data-show="member">마이페이지</a>
+        <button type="button" id="logoutBtn" data-show="member">로그아웃</button>
+        <a href="#/cart">장바구니 <b id="cartCount" class="count">0</b></a>
+      </div>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="hero__inner">
-        <p class="hero__greet">안녕하세요, 저는</p>
-        <h1 class="hero__name">홍길동</h1>
-        <p class="hero__role">프론트엔드 개발자 · UI 디자이너</p>
-        <p class="hero__desc">
-          사용자 경험을 깊게 고민하며, 깔끔하고 빠른 웹 인터페이스를 만듭니다.
-          React, TypeScript, 그리고 디자인 시스템을 좋아합니다.
-        </p>
-        <div class="hero__cta">
-          <a href="#projects" class="btn btn--primary">프로젝트 보기</a>
-          <a href="#contact" class="btn btn--ghost">연락하기</a>
+  <!-- 분류 메뉴: script.js 의 CATEGORIES 배열로 채워집니다 -->
+  <nav class="nav" aria-label="상품 분류">
+    <ul class="wrap" id="navList"></ul>
+  </nav>
+
+  <main id="main" tabindex="-1">
+
+    <!-- 첫 화면 -->
+    <section data-view="home" hidden>
+      <h1 class="sr">대박이야 생활용품 쇼핑몰</h1>
+
+      <div class="hero" id="hero" role="group" aria-roledescription="슬라이드" aria-label="분류 소개">
+        <div class="slides" id="slides"></div>
+        <div class="hero-control">
+          <div class="dots" id="dots"></div>
+          <button type="button" id="slideToggle">멈춤</button>
         </div>
       </div>
-      <div class="hero__decor" aria-hidden="true"></div>
-    </section>
 
-    <section id="about" class="section reveal">
-      <h2 class="section__title">소개</h2>
-      <div class="about__grid">
-        <div class="about__text">
-          <p>
-            5년차 프론트엔드 개발자입니다. 스타트업에서 0→1 제품을 두 번 만들었고,
-            현재는 대규모 사용자 대시보드를 운영하고 있습니다.
-          </p>
-          <p>
-            성능, 접근성, 그리고 디자인 디테일을 모두 중요하게 생각합니다.
-            팀과 함께 일할 때 가장 큰 임팩트를 낸다고 믿습니다.
-          </p>
+      <div class="wrap">
+        <div class="shelves" id="homeShelves"></div>
+      </div>
+
+      <div class="grades">
+        <div class="wrap">
+          <h2>많이 살수록 포인트도 자라요</h2>
+          <p id="gradeLead"></p>
+          <ol class="grade-list" id="homeGrades"></ol>
+          <a class="btn btn-light" href="#/join" data-show="guest">회원가입하고 포인트 받기</a>
         </div>
-        <ul class="about__stack">
-          <li><strong>언어</strong><span>TypeScript · JavaScript · Python</span></li>
-          <li><strong>프레임워크</strong><span>React · Next.js · Vite</span></li>
-          <li><strong>스타일링</strong><span>CSS · Tailwind · Figma</span></li>
-          <li><strong>도구</strong><span>Git · Vercel · GitHub Actions</span></li>
-        </ul>
       </div>
     </section>
 
-    <section id="projects" class="section reveal">
-      <h2 class="section__title">프로젝트</h2>
-      <div class="projects">
-        <article class="project">
-          <div class="project__thumb"><img src="project-1-dashboard.svg" alt="대시보드 리디자인 시안" loading="lazy"/></div>
-          <h3>대시보드 리디자인</h3>
-          <p>월 50만 사용자 대시보드의 정보 구조와 시각 디자인을 처음부터 다시 설계했습니다.</p>
-          <div class="project__tags"><span>React</span><span>TypeScript</span><span>D3</span></div>
-        </article>
-        <article class="project">
-          <div class="project__thumb"><img src="project-2-design-system.svg" alt="디자인 시스템 라이브러리" loading="lazy"/></div>
-          <h3>디자인 시스템</h3>
-          <p>10여 개 제품에서 공통으로 쓰는 컴포넌트 라이브러리를 구축하고 운영합니다.</p>
-          <div class="project__tags"><span>Storybook</span><span>CSS</span><span>Figma</span></div>
-        </article>
-        <article class="project">
-          <div class="project__thumb"><img src="project-3-marketing.svg" alt="마케팅 사이트 시안" loading="lazy"/></div>
-          <h3>마케팅 사이트</h3>
-          <p>LCP 1.2초, 100점 라이트하우스 점수를 달성한 정적 마케팅 사이트입니다.</p>
-          <div class="project__tags"><span>Next.js</span><span>Vercel</span><span>SEO</span></div>
-        </article>
-      </div>
+    <!-- 상품 목록 · 검색 · 분류 필터 -->
+    <section data-view="products" class="wrap page" hidden>
+      <h1 id="listTitle">전체 상품</h1>
+      <div class="filters" id="filters" role="group" aria-label="분류 필터"></div>
+      <p class="list-count" id="listCount" role="status"></p>
+      <div class="shelf" id="productList"></div>
     </section>
 
-    <section id="contact" class="section reveal">
-      <h2 class="section__title">연락처</h2>
-      <p class="contact__lead">새 기회나 협업 제안은 언제든 환영합니다.</p>
-      <div class="contact__links">
-        <a href="/cdn-cgi/l/email-protection#d0b8b5bcbcbf90b5a8b1bda0bcb5feb3bfbd" class="btn btn--primary">이메일 보내기</a>
-        <a href="https://github.com" target="_blank" rel="noreferrer" class="btn btn--ghost">GitHub</a>
-        <a href="https://linkedin.com" target="_blank" rel="noreferrer" class="btn btn--ghost">LinkedIn</a>
-      </div>
+    <!-- 상품 상세 -->
+    <section data-view="product" class="wrap page" id="productDetail" hidden></section>
+
+    <!-- 장바구니 -->
+    <section data-view="cart" class="wrap page" hidden>
+      <h1>장바구니</h1>
+      <div id="cartBody"></div>
+    </section>
+
+    <!-- 체험 결제 -->
+    <section data-view="checkout" class="wrap page" hidden>
+      <h1>체험 결제</h1>
+      <p class="notice">실제 결제는 되지 않고 주문 내역만 남습니다. 카드 정보도 받지 않아요.</p>
+      <form class="split" id="checkoutForm" novalidate>
+        <div>
+          <h2>주문 상품</h2>
+          <ul class="order-items" id="checkoutItems"></ul>
+
+          <h2>받는 분</h2>
+          <div class="field">
+            <label for="receiver">이름</label>
+            <input id="receiver" name="receiver" autocomplete="name" maxlength="20">
+            <p class="error" id="receiver-error"></p>
+          </div>
+          <div class="field">
+            <label for="phone">연락처</label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="13" placeholder="010-0000-0000">
+            <p class="error" id="phone-error"></p>
+          </div>
+          <div class="field">
+            <label for="address">주소</label>
+            <input id="address" name="address" autocomplete="street-address" maxlength="100">
+            <p class="error" id="address-error"></p>
+          </div>
+
+          <h2>포인트 쓰기</h2>
+          <div class="field">
+            <label for="usePoint">쓸 포인트 <span id="pointBalance"></span></label>
+            <div class="inline">
+              <input id="usePoint" name="usePoint" inputmode="numeric" maxlength="9" value="0">
+              <button type="button" class="btn btn-line" id="useAllPoint">모두 쓰기</button>
+            </div>
+          </div>
+        </div>
+        <aside class="summary">
+          <h2>결제 금액</h2>
+          <dl id="checkoutSummary"></dl>
+          <p class="error" id="checkout-error" role="alert"></p>
+          <button type="submit" class="btn btn-main btn-wide">체험 결제하기</button>
+        </aside>
+      </form>
+    </section>
+
+    <!-- 로그인 -->
+    <section data-view="login" class="wrap page narrow" hidden>
+      <h1>로그인</h1>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">이메일</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="username" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="loginPassword">비밀번호</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="60">
+        </div>
+        <p class="error" id="login-error" role="alert"></p>
+        <button type="submit" class="btn btn-main btn-wide">로그인</button>
+      </form>
+      <p class="after-form">아직 회원이 아니신가요? <a href="#/join" id="toJoin">회원가입</a></p>
+    </section>
+
+    <!-- 회원가입 -->
+    <section data-view="join" class="wrap page narrow" hidden>
+      <h1>회원가입</h1>
+      <p class="notice" id="joinNotice"></p>
+      <form id="joinForm" novalidate>
+        <div class="field">
+          <label for="joinName">이름</label>
+          <input id="joinName" name="name" autocomplete="name" maxlength="20">
+          <p class="error" id="joinName-error"></p>
+        </div>
+        <div class="field">
+          <label for="joinEmail">이메일</label>
+          <input id="joinEmail" name="email" type="email" autocomplete="username" maxlength="80">
+          <p class="error" id="joinEmail-error"></p>
+        </div>
+        <div class="field">
+          <label for="joinPassword">비밀번호 <span>8자 이상</span></label>
+          <input id="joinPassword" name="password" type="password" autocomplete="new-password" maxlength="60">
+          <p class="hint">체험용 쇼핑몰이니 다른 곳에서 쓰지 않는 비밀번호로 만들어 주세요.</p>
+          <p class="error" id="joinPassword-error"></p>
+        </div>
+        <div class="field">
+          <label for="joinPassword2">비밀번호 확인</label>
+          <input id="joinPassword2" name="password2" type="password" autocomplete="new-password" maxlength="60">
+          <p class="error" id="joinPassword2-error"></p>
+        </div>
+        <div class="field">
+          <label class="check"><input id="joinAge" name="age" type="checkbox"> 만 14세 이상입니다</label>
+          <p class="error" id="joinAge-error"></p>
+        </div>
+        <button type="submit" class="btn btn-main btn-wide">회원가입</button>
+      </form>
+      <p class="after-form">이미 회원이신가요? <a href="#/login" id="toLogin">로그인</a></p>
+    </section>
+
+    <!-- 마이페이지 -->
+    <section data-view="mypage" class="wrap page" hidden>
+      <h1>마이페이지</h1>
+      <div id="mypageBody"></div>
+    </section>
+
+    <!-- 없는 주소 -->
+    <section data-view="notfound" class="wrap page empty" hidden>
+      <h1>찾는 화면이 없어요</h1>
+      <p>주소가 바뀌었거나 없는 상품이에요.</p>
+      <a class="btn btn-main" href="#/products">전체 상품 보기</a>
     </section>
   </main>
 
   <footer class="footer">
-    <p>© <span id="year"></span> 홍길동 · Sample Gallery</p>
+    <div class="wrap">
+      <strong>대박이야</strong>
+      <p>AI 활용 교육에서 만든 체험 쇼핑몰입니다. 실제 결제와 배송은 하지 않으며, 입력한 정보는 지금 쓰는 브라우저에만 저장됩니다.</p>
+    </div>
   </footer>
 
-  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="script.js"></script>
+  <div class="toast" id="toast" role="status"></div>
+  <noscript><p class="noscript">이 쇼핑몰은 자바스크립트를 켜야 볼 수 있어요.</p></noscript>
+  <script src="script.js"></script>
 </body>
 </html>
